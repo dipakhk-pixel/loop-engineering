@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop Engineering v5 — Streamlined Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a25; --bg-input: #0d0d14;
+    --border: #2a2a3a; --border-hover: #3a3a50;
+    --text: #e0e0e0; --text-muted: #888899; --text-dim: #555566;
+    --accent: #00d4aa; --accent-dim: #00d4aa22;
+    --danger: #ff4757; --danger-dim: #ff475722;
+    --warning: #ffa502; --warning-dim: #ffa50222;
+    --success: #2ed573; --success-dim: #2ed57322;
+    --loop-blue: #3498db;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 24px 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; position: relative; }
+  header h1 { font-size: 1.6rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--loop-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+  .watermark { position: fixed; bottom: 10px; right: 10px; font-size: 0.65rem; color: var(--text-dim); opacity: 0.4; pointer-events: none; z-index: 1000; }
+  .progress-track { display: flex; gap: 4px; margin-bottom: 20px; }
+  .progress-step { flex: 1; height: 4px; background: var(--bg-elevated); border-radius: 2px; transition: all 0.3s; }
+  .progress-step.active { background: var(--accent); }
+  .progress-step.complete { background: var(--success); }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .badge { font-size: 0.65rem; padding: 3px 10px; border-radius: 20px; background: var(--accent-dim); color: var(--accent); font-weight: 700; text-transform: uppercase; }
+  .card h3 { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .input-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .input-group { flex: 1; min-width: 180px; }
+  .input-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); font-size: 0.9rem; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+  button { padding: 10px 20px; border-radius: 8px; border: none; background: var(--accent); color: #000; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+  button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
+  button.small { padding: 6px 12px; font-size: 0.8rem; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bg-elevated); border-radius: 10px; cursor: pointer; margin-bottom: 8px; transition: all 0.2s; }
+  .section-header:hover { background: #222233; }
+  .section-header .status-icon { font-size: 1.2rem; }
+  .section-header .status-icon.pending { color: var(--text-dim); }
+  .section-header .status-icon.ready { color: var(--accent); }
+  .section-header .status-icon.done { color: var(--success); }
+  .section-content { display: none; padding: 0 0 16px 0; }
+  .section-content.open { display: block; }
+  .prompt-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: 'Courier New', monospace; font-size: 0.78rem; color: var(--text-muted); max-height: 300px; overflow-y: auto; white-space: pre-wrap; line-height: 1.5; margin: 10px 0; }
+  .metric-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .metric { flex: 1; min-width: 90px; background: var(--bg-elevated); padding: 12px; border-radius: 10px; text-align: center; }
+  .metric .value { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .metric .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-top: 3px; }
+  .metric .value.negative { color: var(--danger); }
+  .metric .value.positive { color: var(--success); }
+  .score-bar { height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .score-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .score-fill.high { background: var(--success); }
+  .score-fill.mid { background: var(--warning); }
+  .score-fill.low { background: var(--danger); }
+  .verdict-box { padding: 14px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 0.95rem; margin-top: 10px; }
+  .verdict-strong-buy { background: var(--success-dim); border: 1px solid var(--success); color: var(--success); }
+  .verdict-buy { background: #2ed57333; border: 1px solid var(--success); color: var(--success); }
+  .verdict-hold { background: var(--warning-dim); border: 1px solid var(--warning); color: var(--warning); }
+  .verdict-avoid { background: var(--danger-dim); border: 1px solid var(--danger); color: var(--danger); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  .news-entry { background: var(--bg-elevated); padding: 10px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--accent); font-size: 0.85rem; }
+  .news-entry .date { font-size: 0.7rem; color: var(--text-muted); }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.65rem; margin-right: 3px; background: var(--accent-dim); color: var(--accent); }
+  .reconcile-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+  .reconcile-row .match { color: var(--success); font-weight: 700; }
+  .reconcile-row .mismatch { color: var(--danger); font-weight: 700; }
+  .watchlist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: var(--bg-elevated); border-radius: 8px; margin-bottom: 6px; cursor: pointer; font-size: 0.85rem; }
+  .watchlist-item:hover { background: #222233; }
+  .log-container { max-height: 120px; overflow-y: auto; background: var(--bg-elevated); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.7rem; color: var(--text-muted); }
+  .hidden { display: none !important; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chart-container { position: relative; height: 220px; margin-top: 10px; }
+  .note { font-size: 0.8rem; color: var(--text-dim); padding: 10px; background: var(--bg-elevated); border-radius: 8px; margin-top: 10px; }
+  .highlight { color: var(--accent); font-weight: 600; }
+  footer { text-align: center; padding: 24px; color: var(--text-dim); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 24px; }
+  @media (max-width: 600px) { header h1 { font-size: 1.2rem; } .card { padding: 14px; } .metric { min-width: 70px; padding: 8px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Loop Engineering v5</h1>
+    <p>Streamlined Intelligence — 3 Steps: Setup → Analyze → Decide</p>
+  </header>
+  <div class="progress-track">
+    <div class="progress-step active" id="prog-1"></div>
+    <div class="progress-step" id="prog-2"></div>
+    <div class="progress-step" id="prog-3"></div>
+  </div>
+  <div class="card" id="step1-card">
+    <h2><span>⚙️</span> Step 1: Setup <span class="badge">INPUT</span></h2>
+    <div class="grid grid-2">
+      <div class="input-group"><label>Stock Ticker</label><input type="text" id="inpTicker" placeholder="e.g., TCS.NS, BHEL.NS"></div>
+      <div class="input-group"><label>Investment Capital (₹)</label><input type="text" id="inpCapital" placeholder="e.g., 500000"></div>
+      <div class="input-group"><label>Time Horizon</label><select id="inpHorizon"><option value="short">Short (&lt; 12 months)</option><option value="medium" selected>Medium (18-24 months)</option><option value="long">Long (3+ years)</option></select></div>
+      <div class="input-group"><label>Risk Tolerance</label><select id="inpRisk"><option value="conservative">Conservative</option><option value="moderate" selected>Moderate</option><option value="aggressive">Aggressive</option></select></div>
+    </div>
+    <div class="input-row" style="margin-top:12px;">
+      <button id="fetchBtn" onclick="runStep1()"><span id="fetchSpinner" class="hidden spinner"></span><span id="fetchText">🚀 Fetch Data & Generate Prompts</span></button>
+      <button class="secondary" onclick="clearAll()">Reset</button>
+    </div>
+    <div class="note">For Indian stocks, use .NS suffix (e.g., TCS.NS). For US stocks, use plain ticker (e.g., AAPL).</div>
+    <div id="fetchStatus" style="margin-top:10px;"></div>
+  </div>
+  <div class="card hidden" id="step2-card">
+    <h2><span>🤖</span> Step 2: Analyze <span class="badge">AI</span></h2>
+    <div class="note"><strong>What happens:</strong> The system generated TWO prompts. Copy each to a separate Kimi chat. Paste responses back. The system auto-reconciles.</div>
+    <div class="section-header" onclick="toggleSection('maker-section')"><div><span class="status-icon ready" id="maker-status">📋</span> <strong>Maker Prompt</strong> (Signal Generator)</div><span>▼</span></div>
+    <div class="section-content" id="maker-section">
+      <div class="prompt-box" id="makerPrompt"></div>
+      <div class="input-row"><button onclick="copyPrompt('maker')">📋 Copy</button><button class="secondary" onclick="loadPromptFile('maker')">📁 Load from File</button><button class="secondary" onclick="downloadPrompt('maker')">💾 Download</button></div>
+      <input type="file" id="makerFileInput" accept=".txt" style="display:none;" onchange="handleFileLoad(event, 'maker')">
+      <div class="input-group" style="margin-top:10px;"><label>Paste Maker's Response</label><textarea id="makerOutput" placeholder="Paste Kimi's Maker response..." oninput="checkAutoReconcile()"></textarea></div>
+    </div>
+    <div class="section-header" onclick="toggleSection('checker-section')"><div><span class="status-icon ready" id="checker-status">📋</span> <strong>Checker Prompt</strong> (Independent Verifier)</div><span>▼</span></div>
+    <div class="section-content" id="checker-section">
+      <div class="prompt-box" id="checkerPrompt"></div>
+      <div class="input-row"><button onclick="copyPrompt('checker')">📋 Copy</button><button class="secondary" onclick="loadPromptFile('checker')">📁 Load from File</button><button class="secondary" onclick="downloadPrompt('checker')">💾 Download</button></div>
+      <input type="file" id="checkerFileInput" accept=".txt" style="display:none;" onchange="handleFileLoad(event, 'checker')">
+      <div class="input-group" style="margin-top:10px;"><label>Paste Checker's Response</label><textarea id="checkerOutput" placeholder="Paste Kimi's Checker response..." oninput="checkAutoReconcile()"></textarea></div>
+    </div>
+    <div id="reconcileAuto" class="hidden" style="margin-top:16px;"><div style="text-align:center;"><button onclick="runReconciliation()" style="padding:14px 28px; font-size:1rem;">⚖️ Auto-Reconcile</button></div></div>
+    <div id="reconcileResult" class="hidden" style="margin-top:14px;">
+      <div class="metric-row" style="margin-bottom:12px;">
+        <div class="metric"><div class="value" id="agreementScore">--</div><div class="label">Agreement</div><div class="score-bar"><div class="score-fill" id="agreementBar" style="width:0%"></div></div></div>
+        <div class="metric"><div class="value" id="convictionLevel">--</div><div class="label">Conviction</div></div>
+        <div class="metric"><div class="value" id="agreedFields">--</div><div class="label">Fields Match</div></div>
+      </div>
+      <div id="agreementDetails"></div>
+      <div id="reconcileVerdict"></div>
+      <div style="text-align:center; margin-top:14px;"><button onclick="importToDashboard()">📊 View Full Dashboard →</button></div>
+    </div>
+  </div>
+  <div class="card hidden" id="step3-card">
+    <h2><span>📊</span> Step 3: Dashboard <span class="badge">DECIDE</span></h2>
+    <div class="metric-row" id="execMetrics"></div>
+    <div id="execVerdict"></div>
+    <div id="execThesis" style="margin-top:12px; padding:12px; background:var(--bg-elevated); border-radius:10px; font-size:0.85rem; line-height:1.7;"></div>
+    <div class="grid" style="margin-top:16px;">
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">🚩 Red Flag</h3><div id="layer1Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">📚 7 Frameworks</h3><div id="layer2Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">⚖️ Sector</h3><div id="layer3Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">🏛️ Governance</h3><div id="layer4Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">🐉 Dragonfly</h3><div id="layer5Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">🔗 Logical</h3><div id="layer6Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">🎲 Scenarios</h3><div id="layer7Result"></div></div>
+      <div class="card" style="padding:14px;"><h3 style="margin-top:0;">⚡ Deploy</h3><div id="layer8Result"></div></div>
+    </div>
+    <div class="chart-container" style="margin-top:16px;"><canvas id="priceChart"></canvas></div>
+    <div class="input-row" style="margin-top:16px;"><button onclick="downloadReport()">📥 Download Report</button><button class="secondary" onclick="addToWatchlist()">⭐ Add to Watchlist</button></div>
+  </div>
+  <div class="card">
+    <div class="section-header" onclick="toggleSection('news-section')"><div><span class="status-icon pending">📰</span> <strong>Daily News Brain</strong></div><span>▼</span></div>
+    <div class="section-content" id="news-section">
+      <div class="note" style="margin-bottom:10px;">Upload newspaper PDF to Kimi → ask for extraction → paste here → auto-saved.</div>
+      <div class="input-row"><div class="input-group"><input type="text" id="newsDate" placeholder="Date"></div><div class="input-group"><input type="text" id="newsSource" placeholder="Source"></div></div>
+      <textarea id="newsContent" placeholder="Paste Kimi's news extraction..."></textarea>
+      <div class="input-row" style="margin-top:8px;"><button onclick="addNewsEntry()">Save to Journal</button><button class="secondary" onclick="generateWeeklyReview()">Weekly Review</button></div>
+      <div id="newsJournal" style="margin-top:12px;"></div>
+      <div class="prompt-box hidden" id="weeklyPrompt" style="margin-top:10px;"></div>
+      <div class="input-row hidden" id="weeklyActions"><button onclick="copyWeeklyPrompt()">📋 Copy Weekly Prompt</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><h2><span>🧠</span> Watchlist & Memory</h2><div><button class="secondary small" onclick="exportMemory()">Export SKILL.md</button><button class="secondary small" onclick="exportNewsJournal()">Export News</button></div></div>
+    <div class="grid grid-2"><div id="watchlistItems"></div><div class="log-container" id="systemLog"></div></div>
+  </div>
+  <footer>Loop Engineering v5.0 — Streamlined Intelligence<br>Data: Yahoo Finance | Analysis: Kimi AI | Build: Cursor<br>For educational purposes only. Not financial advice.</footer>
+</div>
+<div class="watermark">Loop Engineering • Proprietary Analysis System</div>
+<script>
+let rawData = {}, analysisResults = {}, watchlist = JSON.parse(localStorage.getItem('loop_v5_watchlist') || '[]'), newsJournal = JSON.parse(localStorage.getItem('loop_v5_news') || '[]'), logs = [], priceChart = null;
+function log(msg) { const t = new Date().toLocaleTimeString(); logs.push(`<span style="color:var(--accent)">[${t}]</span> ${msg}`); const el = document.getElementById('systemLog'); if (el) { el.innerHTML = logs.slice(-100).join('<br>'); el.scrollTop = el.scrollHeight; } }
+function fmt(n, d=2) { if (n === null || n === undefined || isNaN(n)) return '--'; if (Math.abs(n) >= 1e9) return (n/1e9).toFixed(d) + 'B'; if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(d) + 'M'; if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(d) + 'K'; return n.toFixed(d); }
+function updateProgress(step) { for (let i = 1; i <= 3; i++) { const el = document.getElementById('prog-'+i); el.classList.remove('active', 'complete'); if (i < step) el.classList.add('complete'); else if (i === step) el.classList.add('active'); } }
+function toggleSection(id) { document.getElementById(id).classList.toggle('open'); }
+async function runStep1() {
+  const ticker = document.getElementById('inpTicker').value.trim().toUpperCase();
+  if (!ticker) { alert('Enter a ticker'); return; }
+  const btn = document.getElementById('fetchBtn'), spinner = document.getElementById('fetchSpinner'), btnText = document.getElementById('fetchText');
+  btn.disabled = true; spinner.classList.remove('hidden'); btnText.textContent = 'Fetching...';
+  try {
+    log(`Fetching ${ticker}...`);
+    const [chartRes, quoteRes, finRes] = await Promise.all([
+      fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=5y`).then(r => r.json()).catch(() => null),
+      fetch(`https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=financialData,defaultKeyStatistics,summaryProfile`).then(r => r.json()).catch(() => null),
+      fetch(`https://query1.finance.yahoo.com/v10/finance/quoteSummary/${ticker}?modules=incomeStatementHistory,balanceSheetHistory,cashflowStatementHistory,earningsHistory,institutionOwnership,recommendationTrend,upgradeDowngradeHistory`).then(r => r.json()).catch(() => null)
+    ]);
+    if (!chartRes || chartRes.chart.error) throw new Error('Invalid ticker or no data');
+    const result = chartRes.chart.result[0], meta = result.meta, quotes = result.indicators.quote[0], close = quotes.close, timestamps = result.timestamp;
+    const currentPrice = meta.regularMarketPrice || close[close.length-1], prevClose = meta.previousClose || close[close.length-2], changePct = prevClose ? ((currentPrice - prevClose) / prevClose * 100) : 0;
+    const validClose = close.filter(x => x !== null), wkHigh = Math.max(...validClose.slice(-252)), wkLow = Math.min(...validClose.slice(-252)), avgVol = quotes.volume.filter(x => x).reduce((a,b) => a+b, 0) / quotes.volume.filter(x => x).length;
+    const q = quoteRes?.quoteSummary?.result?.[0] || {}, f = finRes?.quoteSummary?.result?.[0] || {};
+    rawData = { ticker, currentPrice, prevClose, changePct, volume: quotes.volume[quotes.volume.length-1] || 0, avgVolume: avgVol, fiftyTwoWeekHigh: wkHigh, fiftyTwoWeekLow: wkLow, timestamps, close, high: quotes.high, low: quotes.low, volume: quotes.volume, financialData: q.financialData || {}, keyStats: q.defaultKeyStatistics || {}, profile: q.summaryProfile || {}, incomeHistory: f.incomeStatementHistory?.incomeStatementHistory?.slice(0,5) || [], balanceHistory: f.balanceSheetHistory?.balanceSheetHistory?.slice(0,5) || [], cashflowHistory: f.cashflowStatementHistory?.cashflowStatements?.slice(0,5) || [], earningsHistory: f.earningsHistory?.history?.slice(-8) || [], institutional: f.institutionOwnership?.ownership || [], recommendations: f.recommendationTrend?.trend || [], upgrades: f.upgradeDowngradeHistory?.history?.slice(0,5) || [] };
+    document.getElementById('makerPrompt').textContent = buildPrompt(rawData, 'maker');
+    document.getElementById('checkerPrompt').textContent = buildPrompt(rawData, 'checker');
+    document.getElementById('fetchStatus').innerHTML = `<div style="padding:12px; background:var(--success-dim); border-radius:8px; color:var(--success); font-weight:600;">✅ Data fetched for ${ticker} | ${close.length} points | Both prompts ready</div>`;
+    document.getElementById('step2-card').classList.remove('hidden'); updateProgress(2); document.getElementById('maker-section').classList.add('open');
+    log(`Step 1 complete. ${ticker} ready.`);
+    document.getElementById('step2-card').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch (err) { document.getElementById('fetchStatus').innerHTML = `<div style="padding:12px; background:var(--danger-dim); border-radius:8px; color:var(--danger);">❌ ${err.message}</div>`; log('Error: ' + err.message); }
+  finally { btn.disabled = false; spinner.classList.add('hidden'); btnText.textContent = '🚀 Fetch Data & Generate Prompts'; }
+}
+function buildPrompt(data, agent) {
+  const fd = data.financialData, ks = data.keyStats, sp = data.profile;
+  let finTable = '';
+  if (data.incomeHistory.length > 0) { finTable = '\\n5-YEAR FINANCIAL DATA (₹ Cr):\\nYear | Revenue | Net Income | EBITDA | Assets | Debt\\n-----|---------|------------|--------|--------|------\\n'; data.incomeHistory.forEach((item, i) => { const year = item.endDate?.fmt?.substring(0,4) || '—', rev = item.totalRevenue?.raw ? fmt(item.totalRevenue.raw/1e7,0) : '—', ni = item.netIncome?.raw ? fmt(item.netIncome.raw/1e7,0) : '—', ebitda = item.ebitda?.raw ? fmt(item.ebitda.raw/1e7,0) : '—', assets = data.balanceHistory[i]?.totalAssets?.raw ? fmt(data.balanceHistory[i].totalAssets.raw/1e7,0) : '—', debt = data.balanceHistory[i]?.totalDebt?.raw ? fmt(data.balanceHistory[i].totalDebt.raw/1e7,0) : '—'; finTable += `${year} | ${rev} | ${ni} | ${ebitda} | ${assets} | ${debt}\\n`; }); }
+  const intro = agent === 'maker' ? "You are the MAKER (Signal Generator). Build the strongest bull case. Be optimistic but honest." : "You are the CHECKER (Independent Verifier). Challenge the bull case. Find every reason this stock might fail. Be skeptical but fair. Do NOT see the Maker's output. Analyze independently.";
+  return `═══════════════════════════════════════════════════════════════════\\n9-LAYER INTELLIGENCE ENGINE — ${agent.toUpperCase()} ANALYSIS\\nStock: ${data.ticker} | Date: ${new Date().toLocaleDateString()}\\n═══════════════════════════════════════════════════════════════════\\n\\n${intro}\\n\\nCOMPANY: ${sp.longName || 'N/A'} | Sector: ${sp.sector || 'N/A'} | Industry: ${sp.industry || 'N/A'}\\nPrice: ₹${fmt(data.currentPrice)} | 52W: ₹${fmt(data.fiftyTwoWeekLow)}-₹${fmt(data.fiftyTwoWeekHigh)} | Change: ${data.changePct.toFixed(2)}%\\nP/E: ${ks.trailingPE?.fmt || 'N/A'} | PEG: ${ks.pegRatio?.fmt || 'N/A'} | P/B: ${ks.priceToBook?.fmt || 'N/A'}\\nROE: ${fd.returnOnEquity?.fmt || 'N/A'} | Debt/Eq: ${fd.debtToEquity?.fmt || 'N/A'} | Beta: ${ks.beta?.fmt || 'N/A'}\\nRevenue Growth: ${fd.revenueGrowth?.fmt || 'N/A'} | Profit Margin: ${fd.profitMargins?.fmt || 'N/A'}\\n
